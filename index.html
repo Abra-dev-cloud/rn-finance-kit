@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>rn-finance-kit · React Native UI Kit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --page-bg: #0c0c0b; --page-text: #f0ede8; --page-muted: #5a5854;
+      --page-border: #1e1e1c; --font: 'Plus Jakarta Sans', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    body { font-family: var(--font); background: var(--page-bg); color: var(--page-text); min-height: 100vh; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--page-border); }
+    .logo { font-family: var(--mono); font-size: 0.9rem; color: #4ade80; }
+    .top-links { display: flex; gap: 1.5rem; }
+    .top-links a { font-size: 0.82rem; color: var(--page-muted); text-decoration: none; transition: color 0.2s; }
+    .top-links a:hover { color: var(--page-text); }
+
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; padding: 5rem 0 3rem; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: #1a2208; border: 1px solid #3a5c10; color: #a8e060; border-radius: 40px; padding: 0.35rem 0.9rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; margin-bottom: 1.5rem; }
+    .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #a8e060; animation: blink 2s infinite; }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 1.25rem; }
+    h1 em { font-style: normal; color: #4ade80; }
+    .hero-p { font-size: 1rem; color: var(--page-muted); line-height: 1.75; max-width: 42ch; margin-bottom: 2.5rem; }
+    .hero-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 10px; font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; font-family: var(--font); }
+    .btn-green { background: #4ade80; color: #0a1a10; }
+    .btn-green:hover { background: #6ee7a0; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--page-muted); border: 1px solid var(--page-border); }
+    .btn-ghost:hover { border-color: #444; color: var(--page-text); }
+    .hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--page-border); }
+    .stat-num { font-size: 1.5rem; font-weight: 800; }
+    .stat-label { font-size: 0.75rem; color: var(--page-muted); margin-top: 0.2rem; }
+
+    /* PHONES */
+    .phones-wrap { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 520px; }
+    .phone { width: 210px; height: 440px; border-radius: 36px; border: 8px solid #1e1e1c; overflow: hidden; position: absolute; box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px #333; }
+    .phone-l { transform: rotate(-8deg) translateX(-120px) translateY(30px); z-index: 1; background: #f7f6f2; }
+    .phone-c { transform: translateY(0px); z-index: 3; background: #111110; width: 220px; height: 460px; }
+    .phone-r { transform: rotate(8deg) translateX(120px) translateY(30px); z-index: 1; background: #f7f6f2; }
+    .phone-notch { width: 70px; height: 20px; background: #1e1e1c; border-radius: 0 0 12px 12px; margin: 0 auto; position: relative; z-index: 10; }
+
+    /* SCREEN CONTENT */
+    .scr { padding: 0.5rem 0.85rem 0.85rem; height: 100%; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.7rem; overflow: hidden; }
+    .scr-hd { display: flex; justify-content: space-between; align-items: center; }
+    .scr-title { font-size: 0.82rem; font-weight: 800; }
+    .scr-sub { font-size: 0.58rem; }
+    .bal-card { border-radius: 14px; padding: 0.85rem; color: white; }
+    .bal-amt { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; margin: 0.2rem 0; }
+    .bal-row { display: flex; gap: 1rem; margin-top: 0.5rem; }
+    .bal-it-lbl { font-size: 0.52rem; opacity: 0.65; }
+    .bal-it-val { font-size: 0.68rem; font-weight: 600; }
+    .qas { display: flex; gap: 0.35rem; }
+    .qa { flex: 1; border-radius: 8px; padding: 0.45rem 0.2rem; text-align: center; font-size: 0.5rem; font-weight: 500; }
+    .qa-ic { font-size: 0.8rem; display: block; margin-bottom: 0.15rem; }
+    .sec-row { display: flex; justify-content: space-between; align-items: center; }
+    .sec-t { font-size: 0.65rem; font-weight: 700; }
+    .sec-a { font-size: 0.52rem; }
+    .tx { display: flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.45rem; border-radius: 8px; margin-bottom: 0.35rem; }
+    .tx-ic { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; flex-shrink: 0; }
+    .tx-nm { font-size: 0.58rem; font-weight: 600; }
+    .tx-dt { font-size: 0.48rem; }
+    .tx-am { margin-left: auto; font-size: 0.6rem; font-weight: 700; white-space: nowrap; }
+    .bud { border-radius: 8px; padding: 0.45rem 0.55rem; margin-bottom: 0.35rem; }
+    .bud-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
+    .bud-cat { font-size: 0.58rem; font-weight: 600; }
+    .bud-val { font-size: 0.5rem; }
+    .pb { height: 3px; border-radius: 3px; overflow: hidden; }
+    .pbf { height: 100%; border-radius: 3px; }
+    .chart-sm { border-radius: 10px; padding: 0.6rem; }
+    .chart-t { font-size: 0.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .bars-sm { display: flex; align-items: flex-end; gap: 0.25rem; height: 48px; }
+    .bar-sm { flex: 1; border-radius: 3px 3px 0 0; }
+    .bar-lb { font-size: 0.42rem; text-align: center; margin-top: 0.2rem; }
+    .amt-big { text-align: center; padding: 0.5rem 0; }
+    .amt-num { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; }
+    .cat-grid-sm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+    .cat-sm { border-radius: 7px; padding: 0.35rem 0.2rem; text-align: center; font-size: 0.46rem; font-weight: 500; }
+    .cat-em { font-size: 0.8rem; display: block; margin-bottom: 0.1rem; }
+    .numpad-sm { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.25rem; margin-top: auto; }
+    .nk { border-radius: 6px; padding: 0.45rem; text-align: center; font-size: 0.68rem; font-weight: 600; }
+
+    /* SECTIONS */
+    .section { padding: 5rem 0 4rem; border-top: 1px solid var(--page-border); }
+    .sec-label { font-family: var(--mono); font-size: 0.7rem; color: var(--page-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.75rem; }
+    h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .sec-desc { color: var(--page-muted); font-size: 0.95rem; margin-bottom: 2.5rem; }
+
+    .theme-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    .theme-lbl { font-size: 0.82rem; color: var(--page-muted); }
+    .theme-sw { display: flex; background: var(--page-border); border-radius: 8px; overflow: hidden; }
+    .th-opt { padding: 0.4rem 1rem; font-size: 0.78rem; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--page-muted); font-family: var(--font); transition: all 0.2s; }
+    .th-opt.active { background: #4ade80; color: #0a1a10; }
+
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .tab { padding: 0.5rem 1.25rem; border-radius: 8px; border: 1px solid var(--page-border); background: transparent; color: var(--page-muted); font-family: var(--font); font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .tab.active { background: #4ade80; color: #0a1a10; border-color: #4ade80; }
+
+    .demo-pane { display: none; background: var(--page-border); border-radius: 20px; padding: 2px; }
+    .demo-pane.active { display: block; }
+    .demo-inner { border-radius: 18px; padding: 2rem; min-height: 400px; }
+
+    .code-block { background: #141412; border: 1px solid var(--page-border); border-radius: 14px; overflow: hidden; margin-top: 1.5rem; }
+    .cb-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.25rem; background: #1a1a18; border-bottom: 1px solid var(--page-border); }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .cb-file { font-family: var(--mono); font-size: 0.7rem; color: var(--page-muted); }
+    .cb-body { padding: 1.25rem 1.5rem; }
+    .cb-body pre { font-family: var(--mono); font-size: 0.82rem; line-height: 1.9; color: #a8c7a0; }
+    .kw { color: #7cb8e0; } .str { color: #e0b07c; } .cm { color: #444; }
+
+    footer { border-top: 1px solid var(--page-border); padding: 2rem 0; text-align: center; font-family: var(--mono); font-size: 0.72rem; color: var(--page-muted); }
+    footer span { color: #4ade80; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    @media(max-width:768px) { .hero { grid-template-columns: 1fr; } .phones-wrap { height: 320px; } .phone { width: 150px; height: 320px; } .phone-l { transform: rotate(-8deg) translateX(-80px) translateY(20px); } .phone-r { transform: rotate(8deg) translateX(80px) translateY(20px); } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <div class="logo">rn-finance-kit</div>
+    <div class="top-links">
+      <a href="https://github.com/Abra-dev-cloud/rn-finance-kit" target="_blank">GitHub ↗</a>
+      <a href="#screens">Screens</a>
+      <a href="#install">Install</a>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="hero-badge">Open Source · MIT License</div>
+      <h1>Finance UI kit<br/>for <em>React Native</em></h1>
+      <p class="hero-p">Production-ready screens and components for your next money app. Drop-in, theme it, ship it. Built for React Native — live preview right here.</p>
+      <div class="hero-btns">
+        <a href="https://github.com/Abra-dev-cloud/rn-finance-kit" class="btn btn-green">View on GitHub ↗</a>
+        <a href="#screens" class="btn btn-ghost">Browse Screens</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">4</div><div class="stat-label">Screens</div></div>
+        <div><div class="stat-num">12+</div><div class="stat-label">Components</div></div>
+        <div><div class="stat-num">2</div><div class="stat-label">Themes</div></div>
+        <div><div class="stat-num">0</div><div class="stat-label">Extra deps</div></div>
+      </div>
+    </div>
+
+    <!-- PHONES -->
+    <div class="phones-wrap">
+      <div class="phone phone-l" id="phoneL">
+        <div class="phone-notch"></div>
+        <div class="scr" id="scrL">
+          <!-- add expense light -->
+          <div class="amt-big"><span style="font-size:0.9rem;color:#6b6860">$</span><span class="amt-num" style="color:#1a1916">42.00</span></div>
+          <div class="cat-grid-sm">
+            <div class="cat-sm" style="background:#e6f4ec;color:#1a6b3c;border:1.5px solid #1a6b3c"><span class="cat-em">🛒</span>Food</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">🚗</span>Travel</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">🏠</span>Home</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">🎮</span>Fun</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">💊</span>Health</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">📚</span>Edu</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">👗</span>Style</div>
+            <div class="cat-sm" style="background:#f0ede8;color:#6b6860"><span class="cat-em">⚡</span>Bills</div>
+          </div>
+          <div class="numpad-sm">
+            <div class="nk" style="background:#f0ede8;color:#1a1916">1</div><div class="nk" style="background:#f0ede8;color:#1a1916">2</div><div class="nk" style="background:#f0ede8;color:#1a1916">3</div>
+            <div class="nk" style="background:#f0ede8;color:#1a1916">4</div><div class="nk" style="background:#f0ede8;color:#1a1916">5</div><div class="nk" style="background:#f0ede8;color:#1a1916">6</div>
+            <div class="nk" style="background:#f0ede8;color:#1a1916">7</div><div class="nk" style="background:#f0ede8;color:#1a1916">8</div><div class="nk" style="background:#f0ede8;color:#1a1916">9</div>
+            <div class="nk" style="background:#f0ede8;color:#1a1916">.</div><div class="nk" style="background:#f0ede8;color:#1a1916">0</div><div class="nk" style="background:#f0ede8;color:#1a1916">⌫</div>
+          </div>
+          <div class="nk" style="background:#1a6b3c;color:white;border-radius:8px;text-align:center;padding:0.6rem;font-size:0.72rem">Add Expense →</div>
+        </div>
+      </div>
+
+      <div class="phone phone-c" id="phoneC">
+        <div class="phone-notch" style="background:#111110"></div>
+        <div class="scr" id="scrC">
+          <!-- dashboard dark -->
+          <div class="scr-hd"><div><div class="scr-sub" style="color:#6b6860">Good morning,</div><div class="scr-title" style="color:#f0ede8">Abraham 👋</div></div><div style="width:26px;height:26px;border-radius:50%;background:#0d2b1a;display:flex;align-items:center;justify-content:center;font-size:0.65rem">🧑</div></div>
+          <div class="bal-card" style="background:linear-gradient(135deg,#1a6b3c,#0d2b1a)">
+            <div style="font-size:0.55rem;opacity:0.7;letter-spacing:0.1em;text-transform:uppercase">Total Balance</div>
+            <div class="bal-amt">$12,480.00</div>
+            <div class="bal-row"><div><div class="bal-it-lbl">↑ Income</div><div class="bal-it-val">$3,200</div></div><div><div class="bal-it-lbl">↓ Spent</div><div class="bal-it-val">$1,840</div></div></div>
+          </div>
+          <div class="qas">
+            <div class="qa" style="background:#1a1a18;color:#6b6860"><span class="qa-ic">↑</span>Send</div>
+            <div class="qa" style="background:#1a1a18;color:#6b6860"><span class="qa-ic">↓</span>Receive</div>
+            <div class="qa" style="background:#1a1a18;color:#6b6860"><span class="qa-ic">+</span>Add</div>
+            <div class="qa" style="background:#1a1a18;color:#6b6860"><span class="qa-ic">⋯</span>More</div>
+          </div>
+          <div class="sec-row"><div class="sec-t" style="color:#f0ede8">Recent</div><div class="sec-a" style="color:#4ade80">See all</div></div>
+          <div class="tx" style="background:#1a1a18"><div class="tx-ic" style="background:#2b1010">🛒</div><div><div class="tx-nm" style="color:#f0ede8">Grocery</div><div class="tx-dt" style="color:#6b6860">Today</div></div><div class="tx-am" style="color:#f87171">-$42</div></div>
+          <div class="tx" style="background:#1a1a18"><div class="tx-ic" style="background:#0d2b1a">💼</div><div><div class="tx-nm" style="color:#f0ede8">Salary</div><div class="tx-dt" style="color:#6b6860">Mar 1</div></div><div class="tx-am" style="color:#4ade80">+$3,200</div></div>
+          <div class="tx" style="background:#1a1a18"><div class="tx-ic" style="background:#2b1010">🍕</div><div><div class="tx-nm" style="color:#f0ede8">Dining</div><div class="tx-dt" style="color:#6b6860">Mar 6</div></div><div class="tx-am" style="color:#f87171">-$28</div></div>
+        </div>
+      </div>
+
+      <div class="phone phone-r" id="phoneR">
+        <div class="phone-notch"></div>
+        <div class="scr" id="scrR">
+          <!-- budget light -->
+          <div class="scr-hd"><div class="scr-title" style="color:#1a1916">Budget</div><div style="font-size:0.58rem;color:#1a6b3c;font-weight:600">Mar 2026</div></div>
+          <div class="chart-sm" style="background:#f0ede8">
+            <div class="chart-t" style="color:#1a1916">Monthly Spending</div>
+            <div class="bars-sm">
+              <div><div class="bar-sm" style="height:35%;background:#1a6b3c;opacity:0.35"></div><div class="bar-lb" style="color:#6b6860">O</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="bar-sm" style="width:100%;height:55%;background:#1a6b3c;opacity:0.45;border-radius:3px 3px 0 0"></div><div class="bar-lb" style="color:#6b6860">N</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="bar-sm" style="width:100%;height:45%;background:#1a6b3c;opacity:0.55;border-radius:3px 3px 0 0"></div><div class="bar-lb" style="color:#6b6860">D</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="bar-sm" style="width:100%;height:70%;background:#1a6b3c;opacity:0.65;border-radius:3px 3px 0 0"></div><div class="bar-lb" style="color:#6b6860">J</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="bar-sm" style="width:100%;height:60%;background:#1a6b3c;opacity:0.8;border-radius:3px 3px 0 0"></div><div class="bar-lb" style="color:#6b6860">F</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="bar-sm" style="width:100%;height:82%;background:#1a6b3c;border-radius:3px 3px 0 0"></div><div class="bar-lb" style="color:#6b6860">M</div></div>
+            </div>
+          </div>
+          <div class="bud" style="background:#f0ede8"><div class="bud-top"><div class="bud-cat" style="color:#1a1916">🏠 Housing</div><div class="bud-val" style="color:#6b6860">$800/$1000</div></div><div class="pb" style="background:#e8e4de"><div class="pbf" style="width:80%;background:#1a6b3c"></div></div></div>
+          <div class="bud" style="background:#f0ede8"><div class="bud-top"><div class="bud-cat" style="color:#1a1916">🍔 Food</div><div class="bud-val" style="color:#6b6860">$340/$400</div></div><div class="pb" style="background:#e8e4de"><div class="pbf" style="width:85%;background:#c47a1a"></div></div></div>
+          <div class="bud" style="background:#f0ede8"><div class="bud-top"><div class="bud-cat" style="color:#1a1916">🚗 Transport</div><div class="bud-val" style="color:#6b6860">$180/$150</div></div><div class="pb" style="background:#e8e4de"><div class="pbf" style="width:100%;background:#d94f3d"></div></div></div>
+          <div class="bud" style="background:#f0ede8"><div class="bud-top"><div class="bud-cat" style="color:#1a1916">🎮 Leisure</div><div class="bud-val" style="color:#6b6860">$60/$200</div></div><div class="pb" style="background:#e8e4de"><div class="pbf" style="width:30%;background:#1a6b3c"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREENS SECTION -->
+  <div class="section" id="screens">
+    <div class="sec-label">What's included</div>
+    <h2>4 production screens</h2>
+    <p class="sec-desc">Each screen is a standalone file. Use all or just the ones you need.</p>
+    <div class="theme-row">
+      <span class="theme-lbl">Preview theme:</span>
+      <div class="theme-sw">
+        <button class="th-opt active" onclick="setTheme('light',this)">Light</button>
+        <button class="th-opt" onclick="setTheme('dark',this)">Dark</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('dashboard',this)">Dashboard</button>
+      <button class="tab" onclick="showTab('transactions',this)">Transactions</button>
+      <button class="tab" onclick="showTab('budget',this)">Budget</button>
+      <button class="tab" onclick="showTab('add',this)">Add Expense</button>
+    </div>
+    <div class="demo-pane active" id="tab-dashboard"><div class="demo-inner" id="demo-dashboard"></div></div>
+    <div class="demo-pane" id="tab-transactions"><div class="demo-inner" id="demo-transactions"></div></div>
+    <div class="demo-pane" id="tab-budget"><div class="demo-inner" id="demo-budget"></div></div>
+    <div class="demo-pane" id="tab-add"><div class="demo-inner" id="demo-add"></div></div>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="section" id="install">
+    <div class="sec-label">Get started</div>
+    <h2>Quick install</h2>
+    <div class="code-block">
+      <div class="cb-bar"><div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div></div><div class="cb-file">terminal</div></div>
+      <div class="cb-body"><pre><span class="cm"># Clone the repo</span>
+git clone https://github.com/Abra-dev-cloud/rn-finance-kit
+
+<span class="cm"># Copy into your project</span>
+cp -r rn-finance-kit/screens/ your-app/src/screens/
+cp -r rn-finance-kit/components/ your-app/src/components/
+cp rn-finance-kit/theme.js your-app/src/theme.js
+
+<span class="cm"># Install peer deps</span>
+npx expo install react-native-svg @react-navigation/native</pre></div>
+    </div>
+    <div class="code-block" style="margin-top:1.25rem">
+      <div class="cb-bar"><div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div></div><div class="cb-file">theme.js</div></div>
+      <div class="cb-body"><pre><span class="kw">export const</span> theme = {
+  accent:  <span class="str">'#4ade80'</span>,   <span class="cm">// swap your brand color here</span>
+  bg:      <span class="str">'#0f0f0e'</span>,   <span class="cm">// dark or light</span>
+  surface: <span class="str">'#1a1a18'</span>,
+  text:    <span class="str">'#f0ede8'</span>,
+  red:     <span class="str">'#f87171'</span>,
+  amber:   <span class="str">'#fbbf24'</span>,
+};</pre></div>
+    </div>
+  </div>
+
+  <footer>Built by <span>Abraham Cheruiyot</span> · Nairobi, Kenya 🇰🇪 · MIT License</footer>
+</div>
+
+<script>
+  let theme = 'light';
+
+  const C = {
+    light: { bg:'#f7f6f2', surface:'#ffffff', surface2:'#f0ede8', border:'#e8e4de', text:'#1a1916', text2:'#6b6860', accent:'#1a6b3c', accentBg:'#e6f4ec', red:'#d94f3d', redBg:'#fdf0ee', amber:'#c47a1a' },
+    dark:  { bg:'#111110', surface:'#1a1a18', surface2:'#222220', border:'#2a2a27', text:'#f0ede8', text2:'#6b6860', accent:'#4ade80', accentBg:'#0d2b1a', red:'#f87171', redBg:'#2b1010', amber:'#fbbf24' }
+  };
+
+  function c() { return C[theme]; }
+
+  function setTheme(t, btn) {
+    theme = t;
+    document.querySelectorAll('.th-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.demo-inner').forEach(el => el.style.background = c().bg);
+    renderAll();
+  }
+
+  function showTab(name, btn) {
+    document.querySelectorAll('.demo-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const txData = [
+    {ic:'🛒',bg:'#fdf4e6',nm:'Grocery Store',dt:'Today · Food',am:'-$42.00',neg:true},
+    {ic:'💼',bg:'',nm:'Monthly Salary',dt:'Mar 1 · Income',am:'+$3,200',neg:false},
+    {ic:'🍕',bg:'',nm:'Pizza Place',dt:'Mar 6 · Dining',am:'-$28.50',neg:true},
+    {ic:'⚡',bg:'',nm:'Electric Bill',dt:'Mar 5 · Bills',am:'-$95.00',neg:true},
+    {ic:'🎮',bg:'',nm:'Steam Store',dt:'Mar 4 · Leisure',am:'-$14.99',neg:true},
+    {ic:'💊',bg:'',nm:'Pharmacy',dt:'Mar 3 · Health',am:'-$32.00',neg:true},
+    {ic:'🏋️',bg:'',nm:'Gym Refund',dt:'Mar 2 · Health',am:'+$50.00',neg:false},
+  ];
+
+  function txRow(tx) {
+    const clr = c();
+    const ibg = tx.neg ? clr.redBg : clr.accentBg;
+    return `<div style="display:flex;align-items:center;gap:0.875rem;padding:0.875rem 1rem;background:${clr.surface2};border-radius:14px;margin-bottom:0.6rem">
+      <div style="width:40px;height:40px;border-radius:12px;background:${ibg};display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">${tx.ic}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:0.875rem;color:${clr.text}">${tx.nm}</div><div style="font-size:0.72rem;color:${clr.text2};margin-top:0.15rem">${tx.dt}</div></div>
+      <div style="font-size:0.9rem;font-weight:700;color:${tx.neg?clr.red:clr.accent}">${tx.am}</div>
+    </div>`;
+  }
+
+  function renderDashboard() {
+    const clr = c();
+    document.getElementById('demo-dashboard').innerHTML = `
+      <div style="max-width:480px;margin:0 auto;font-family:'Plus Jakarta Sans',sans-serif;color:${clr.text}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <div><div style="font-size:0.8rem;color:${clr.text2}">Good morning,</div><div style="font-size:1.4rem;font-weight:800;letter-spacing:-0.02em">Abraham 👋</div></div>
+          <div style="width:44px;height:44px;border-radius:50%;background:${clr.accentBg};display:flex;align-items:center;justify-content:center;font-size:1.2rem">🧑</div>
+        </div>
+        <div style="background:linear-gradient(135deg,${clr.accent},${theme==='dark'?'#0d2b1a':'#0a3d22'});border-radius:20px;padding:1.5rem;color:white;margin-bottom:1.25rem">
+          <div style="font-size:0.7rem;opacity:0.75;letter-spacing:0.1em;text-transform:uppercase">Total Balance</div>
+          <div style="font-size:2.4rem;font-weight:800;letter-spacing:-0.03em;margin:0.3rem 0">$12,480.00</div>
+          <div style="display:flex;gap:2rem;margin-top:0.75rem">
+            <div><div style="font-size:0.68rem;opacity:0.65">↑ Income</div><div style="font-size:0.95rem;font-weight:700;margin-top:0.2rem">$3,200</div></div>
+            <div><div style="font-size:0.68rem;opacity:0.65">↓ Expenses</div><div style="font-size:0.95rem;font-weight:700;margin-top:0.2rem">$1,840</div></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem">
+          ${['↑ Send','↓ Receive','+ Add','⋯ More'].map(a=>`<div style="flex:1;background:${clr.surface2};border-radius:12px;padding:0.75rem 0.5rem;text-align:center;font-size:0.8rem;font-weight:600;color:${clr.text2}">${a}</div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.75rem"><div style="font-weight:700;font-size:0.95rem">Recent</div><div style="font-size:0.8rem;color:${clr.accent};font-weight:600">See all</div></div>
+        ${txData.slice(0,4).map(txRow).join('')}
+      </div>`;
+  }
+
+  function renderTransactions() {
+    const clr = c();
+    document.getElementById('demo-transactions').innerHTML = `
+      <div style="max-width:480px;margin:0 auto;font-family:'Plus Jakarta Sans',sans-serif;color:${clr.text}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <div style="font-size:1.4rem;font-weight:800;letter-spacing:-0.02em">Transactions</div>
+          <div style="background:${clr.surface2};padding:0.4rem 0.875rem;border-radius:8px;font-size:0.8rem;font-weight:500;color:${clr.text2}">Filter ▾</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;overflow-x:auto;padding-bottom:0.25rem">
+          ${['All','Food','Income','Bills','Leisure'].map((cat,i)=>`<div style="padding:0.4rem 0.875rem;border-radius:8px;font-size:0.78rem;font-weight:600;white-space:nowrap;background:${i===0?clr.accent:clr.surface2};color:${i===0?(theme==='dark'?'#0a1a10':'white'):clr.text2};flex-shrink:0">${cat}</div>`).join('')}
+        </div>
+        <div style="font-size:0.72rem;color:${clr.text2};letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.75rem;font-weight:600">March 2026</div>
+        ${txData.map(txRow).join('')}
+      </div>`;
+  }
+
+  function renderBudget() {
+    const clr = c();
+    const cats = [
+      {ic:'🏠',nm:'Housing',  spent:800, total:1000,pct:80, col:clr.accent},
+      {ic:'🍔',nm:'Food',     spent:340, total:400, pct:85, col:clr.amber},
+      {ic:'🚗',nm:'Transport',spent:180, total:150, pct:100,col:clr.red},
+      {ic:'🎮',nm:'Leisure',  spent:60,  total:200, pct:30, col:clr.accent},
+      {ic:'💊',nm:'Health',   spent:55,  total:150, pct:37, col:clr.accent},
+      {ic:'⚡',nm:'Bills',    spent:95,  total:120, pct:79, col:clr.amber},
+    ];
+    const months=['O','N','D','J','F','M'], heights=[35,55,45,70,60,82];
+    document.getElementById('demo-budget').innerHTML = `
+      <div style="max-width:480px;margin:0 auto;font-family:'Plus Jakarta Sans',sans-serif;color:${clr.text}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <div style="font-size:1.4rem;font-weight:800;letter-spacing:-0.02em">Budget</div>
+          <div style="font-size:0.8rem;color:${clr.accent};font-weight:600">March 2026</div>
+        </div>
+        <div style="background:${clr.surface2};border-radius:16px;padding:1.25rem;margin-bottom:1.25rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:1rem">
+            <div><div style="font-size:0.72rem;color:${clr.text2}">Total Budget</div><div style="font-size:1.15rem;font-weight:800;margin-top:0.2rem">$2,020</div></div>
+            <div style="text-align:right"><div style="font-size:0.72rem;color:${clr.text2}">Spent</div><div style="font-size:1.15rem;font-weight:800;color:${clr.red};margin-top:0.2rem">$1,530</div></div>
+          </div>
+          <div style="background:${clr.border};border-radius:8px;height:8px;overflow:hidden"><div style="width:76%;height:100%;background:linear-gradient(90deg,${clr.accent},${clr.amber});border-radius:8px"></div></div>
+          <div style="font-size:0.72rem;color:${clr.text2};margin-top:0.5rem">$490 remaining · 76% used</div>
+        </div>
+        <div style="background:${clr.surface2};border-radius:16px;padding:1.25rem;margin-bottom:1.25rem">
+          <div style="font-weight:700;font-size:0.875rem;margin-bottom:1rem">Spending History</div>
+          <div style="display:flex;align-items:flex-end;gap:0.5rem;height:80px">
+            ${months.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0.3rem"><div style="width:100%;height:${heights[i]}%;background:${clr.accent};opacity:${0.25+i*0.15};border-radius:4px 4px 0 0"></div><div style="font-size:0.6rem;color:${clr.text2}">${m}</div></div>`).join('')}
+          </div>
+        </div>
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.75rem">Categories</div>
+        ${cats.map(cat=>`
+          <div style="background:${clr.surface2};border-radius:14px;padding:0.875rem 1rem;margin-bottom:0.6rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+              <div style="font-weight:600;font-size:0.875rem">${cat.ic} ${cat.nm}</div>
+              <div style="font-size:0.78rem;color:${clr.text2}">$${cat.spent} / $${cat.total}</div>
+            </div>
+            <div style="background:${clr.border};border-radius:4px;height:5px;overflow:hidden"><div style="width:${Math.min(cat.pct,100)}%;height:100%;background:${cat.col};border-radius:4px"></div></div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  function renderAdd() {
+    const clr = c();
+    const cats=[{e:'🛒',n:'Food'},{e:'🚗',n:'Travel'},{e:'🏠',n:'Home'},{e:'🎮',n:'Fun'},{e:'💊',n:'Health'},{e:'📚',n:'Edu'},{e:'👗',n:'Style'},{e:'⚡',n:'Bills'}];
+    document.getElementById('demo-add').innerHTML = `
+      <div style="max-width:360px;margin:0 auto;font-family:'Plus Jakarta Sans',sans-serif;color:${clr.text}">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+          <div style="font-size:0.85rem;color:${clr.text2}">← Back</div>
+          <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.02em">Add Expense</div>
+        </div>
+        <div style="text-align:center;padding:1.75rem 0;background:${clr.surface2};border-radius:20px;margin-bottom:1.25rem">
+          <div style="font-size:0.78rem;color:${clr.text2};margin-bottom:0.5rem">Amount</div>
+          <div style="font-size:3.2rem;font-weight:800;letter-spacing:-0.04em"><span style="font-size:1.4rem;color:${clr.text2}">$</span>42.00</div>
+        </div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.75rem">Category</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-bottom:1.5rem">
+          ${cats.map((cat,i)=>`<div style="background:${i===0?clr.accentBg:clr.surface2};border:1.5px solid ${i===0?clr.accent:clr.border};border-radius:12px;padding:0.65rem 0.35rem;text-align:center;cursor:pointer">
+            <div style="font-size:1.2rem">${cat.e}</div>
+            <div style="font-size:0.62rem;font-weight:600;margin-top:0.25rem;color:${i===0?clr.accent:clr.text2}">${cat.n}</div>
+          </div>`).join('')}
+        </div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem">Note</div>
+        <div style="background:${clr.surface2};border:1.5px solid ${clr.border};border-radius:12px;padding:0.75rem 1rem;font-size:0.85rem;color:${clr.text2};margin-bottom:1.25rem">Weekly grocery run...</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;margin-bottom:0.75rem">
+          ${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<div style="background:${clr.surface2};border-radius:10px;padding:0.8rem;text-align:center;font-size:1rem;font-weight:600;color:${clr.text}">${k}</div>`).join('')}
+        </div>
+        <div style="background:${clr.accent};border-radius:14px;padding:1rem;text-align:center;font-size:0.95rem;font-weight:700;color:${theme==='dark'?'#0a1a10':'white'}">Add Expense →</div>
+      </div>`;
+  }
+
+  function renderAll() {
+    renderDashboard(); renderTransactions(); renderBudget(); renderAdd();
+    document.querySelectorAll('.demo-inner').forEach(el => el.style.background = c().bg);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
